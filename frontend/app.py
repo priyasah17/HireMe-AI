@@ -85,7 +85,19 @@ div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="pri
 div.stButton > button[kind="primary"]:hover, div.stFormSubmitButton > button[kind="primary"]:hover {
     background: linear-gradient(120deg,#0f766e,#0d9488); color: #fff; }
 .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
-    border-radius: 12px !important; }
+    border-radius: 12px !important; background: #ffffff !important; color: #0b2545 !important;
+    border: 1.5px solid #b9cddd !important; }
+.stTextInput input::placeholder, .stTextArea textarea::placeholder { color: #7d93a8 !important; opacity: 1; }
+.stSelectbox div[data-baseweb="select"] * { color: #0b2545 !important; }
+div[data-baseweb="popover"] li, div[data-baseweb="menu"] li { color: #0b2545 !important; background: #ffffff !important; }
+div[data-baseweb="popover"] li:hover, div[data-baseweb="menu"] li:hover { background: #e6f4f1 !important; }
+/* Labels, tabs, captions in main area: always dark on light (fixes white-on-white in dark mode) */
+section[data-testid="stMain"] label, section[data-testid="stMain"] .stMarkdown p,
+section[data-testid="stMain"] [data-testid="stCaptionContainer"],
+section[data-testid="stMain"] button[data-baseweb="tab"] { color: #1c3a57 !important; }
+section[data-testid="stMain"] .stRadio label, section[data-testid="stMain"] .stCheckbox label { color: #1c3a57 !important; }
+div[data-testid="stFileUploader"] section { background: #ffffff !important; color: #0b2545 !important; }
+div[data-testid="stFileUploader"] * { color: #0b2545 !important; }
 div[data-testid="stMetric"] { background: #fff; border: 1px solid #e3ecf3; border-radius: 16px;
     padding: 1rem 1.2rem; box-shadow: 0 4px 16px rgba(11,37,69,.07); }
 
