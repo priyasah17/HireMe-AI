@@ -1,0 +1,11 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+sqlalchemy==2.0.41
+pydantic[email]==2.11.5
+python-jose[cryptography]==3.4.0
+python-multipart==0.0.20
+python-dotenv==1.1.0
+streamlit==1.45.1
+requests==2.32.3
+pypdf==5.6.0
+groq==0.28.0

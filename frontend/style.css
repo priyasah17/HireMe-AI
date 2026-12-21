@@ -1,0 +1,29 @@
+
+/* HireMe AI - Registration Form Styling */
+
+input,
+select {
+    background-color: #27272f !important;
+    color: #ffffff !important;
+    border: 1px solid #444 !important;
+    padding: 14px 18px;
+    border-radius: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input::placeholder {
+    color: #cccccc !important;
+    opacity: 1;
+}
+
+select option {
+    background-color: #27272f;
+    color: white;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #8b5cf6;
+    border-color: #8b5cf6 !important;
+}
