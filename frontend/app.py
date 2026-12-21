@@ -38,12 +38,12 @@ section[data-testid="stSidebar"] button { background: rgba(255,255,255,.12); bor
         padding: 2.6rem 2.2rem; border-radius: 24px; color: #fff; margin-bottom: 1.2rem;
         box-shadow: 0 14px 34px rgba(11,37,69,.25); }
 .hero h1 { color: #fff; font-size: 2.6rem; line-height: 1.12; margin: 0 0 .55rem 0; }
-.hero p { color: #cdeee8; font-size: 1.08rem; margin: 0; max-width: 640px; }
+.hero p { color: #cdeee8 !important; font-size: 1.08rem; margin: 0; max-width: 640px; }
 .hero .accent { color: #5eead4; }
 .page-head { background: linear-gradient(120deg,#0b2545,#0d9488); padding: 1.5rem 1.8rem;
              border-radius: 20px; color: #fff; margin-bottom: 1.1rem; }
 .page-head h1 { color: #fff; font-size: 1.9rem; margin: 0 0 .3rem 0; }
-.page-head p { color: #cdeee8; margin: 0; }
+.page-head p { color: #cdeee8 !important; margin: 0; }
 
 /* Stat cards */
 .stat { background: #fff; border-radius: 18px; padding: 1.15rem 1.25rem; text-align: center;
