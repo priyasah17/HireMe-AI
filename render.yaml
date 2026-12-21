@@ -33,4 +33,4 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.7"
       - key: API_BASE_URL
-        value: https://hireme-ai-backend.onrender.com
+        value: https://hireme-ai-backend-2fgg.onrender.com
