@@ -207,9 +207,9 @@ with st.sidebar:
     if st.session_state.user:
         st.success(f"Signed in as {st.session_state.user['full_name']}")
         st.caption(st.session_state.user["role"].replace("_", " ").title())
-        nav = ["Home", "Explore Jobs", "My Dashboard", "AI Career Tools"]
+        nav = ["Home", "Explore Jobs", "Real Company Jobs", "My Dashboard", "AI Career Tools"]
     else:
-        nav = ["Home", "Explore Jobs", "Login / Register"]
+        nav = ["Home", "Explore Jobs", "Real Company Jobs", "Login / Register"]
     selected = st.radio("Navigation", nav,
                         index=nav.index(st.session_state.page) if st.session_state.page in nav else 0)
     st.session_state.page = selected
@@ -270,6 +270,18 @@ if page == "Home":
             go_to_jobs(city="All cities", term="")
     else:
         st.info("Jobs are loading — if this stays empty, the server may be waking up. Refresh in a moment.")
+
+
+    st.subheader("🌐 Real company jobs")
+    st.markdown('<div class="info-card"><h3>Live openings from real companies</h3>'
+                '<p class="muted">Current roles at Groww, Stripe, Databricks, MongoDB, Airbnb, '
+                'Anthropic &amp; more — fetched live from their career pages. '
+                'Apply directly on the company site.</p></div>', unsafe_allow_html=True)
+    st.write("")
+    if st.button("Browse real company jobs →", type="primary"):
+        st.session_state.page = "Real Company Jobs"
+        st.rerun()
+    st.write("")
 
     st.subheader("How HireMe AI works")
     a, b, c = st.columns(3)
@@ -357,6 +369,50 @@ elif page == "Explore Jobs":
             st.markdown(f"**{len(jobs)} job{'s' if len(jobs) != 1 else ''}** in {where}")
             for job in jobs:
                 job_card(job)
+
+# ---------------- Real Company Jobs ----------------
+elif page == "Real Company Jobs":
+    st.markdown('<div class="page-head"><h1>Real jobs from real companies</h1>'
+                '<p>Live openings from company career pages — Apply opens the company’s own site.</p></div>',
+                unsafe_allow_html=True)
+    st.caption("These are actual current openings at companies like Groww, Stripe, Databricks, "
+               "MongoDB, Airbnb and Anthropic, updated from their career pages. "
+               "Clicking Apply takes you to the company’s application page.")
+    c1, c2 = st.columns([2, 1])
+    with c1:
+        ext_term = st.text_input("Job title or company", placeholder="e.g. Python, Groww, Stripe",
+                                 key="ext_search")
+    with c2:
+        ext_city_options = ["All cities"] + CITIES + ["India"]
+        ext_city = st.selectbox("City", ext_city_options, key="ext_city")
+    with st.spinner("Fetching live openings…"):
+        data = api("GET", "/api/external-jobs",
+                   params={"search": ext_term,
+                           "city": "" if ext_city == "All cities" else ext_city})
+    if data is not None:
+        ext_jobs = data.get("jobs", [])
+        if not ext_jobs:
+            st.info("😕 No live openings match right now. Try another city or clear the search — "
+                    "new roles appear as companies post them.")
+        else:
+            where = ext_city if ext_city != "All cities" else "all cities"
+            st.markdown(f"**{len(ext_jobs)} live opening{'s' if len(ext_jobs) != 1 else ''}** in {where}")
+            for job in ext_jobs:
+                updated = str(job.get("updated_at") or "")[:10]
+                date_badge = f'<span class="badge badge-type">🗓 Updated {esc(updated)}</span>' if updated else ""
+                st.markdown(f"""
+                <div class="job-card">
+                  <div class="job-title">{esc(job['title'])}</div>
+                  <div class="job-company">{esc(job['company'])}</div>
+                  <div style="margin-top:.5rem">
+                    <span class="badge badge-city">📍 {esc(job['city'])}</span>
+                    <span class="badge badge-type">{esc(job['location'])}</span>
+                    {date_badge}
+                  </div>
+                </div>
+                """, unsafe_allow_html=True)
+                st.link_button("Apply on company site ↗", job["url"], type="primary")
+                st.write("")
 
 # ---------------- Dashboard ----------------
 elif page == "My Dashboard":

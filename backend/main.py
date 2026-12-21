@@ -15,6 +15,7 @@ from . import models, schemas
 from .security import hash_password, verify_password, create_access_token, decode_token
 from .ai_service import ask_groq
 from .seed_jobs import seed_missing_jobs
+from .external_jobs import get_external_jobs
 
 Base.metadata.create_all(bind=engine)
 
@@ -82,6 +83,16 @@ def list_jobs(search: str = "", location: str = "", db: Session = Depends(get_db
     if location.strip():
         query = query.filter(models.Job.location.ilike(f"%{location.strip()}%"))
     return query.order_by(models.Job.created_at.desc()).all()
+
+@app.get("/api/external-jobs")
+def external_jobs(search: str = "", city: str = ""):
+    """Live real-company openings from company career pages (Greenhouse)."""
+    try:
+        jobs = get_external_jobs(search=search, city=city)
+    except Exception:
+        jobs = []
+    return {"count": len(jobs), "jobs": jobs,
+            "source": "Live openings from company career pages (Greenhouse)"}
 
 @app.get("/api/jobs/{job_id}", response_model=schemas.JobOut)
 def get_job(job_id: int, db: Session = Depends(get_db)):
