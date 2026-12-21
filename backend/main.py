@@ -10,12 +10,21 @@ from io import BytesIO
 
 load_dotenv()
 
-from .database import Base, engine, get_db
+from .database import Base, engine, get_db, SessionLocal
 from . import models, schemas
 from .security import hash_password, verify_password, create_access_token, decode_token
 from .ai_service import ask_groq
+from .seed_jobs import seed_missing_jobs
 
 Base.metadata.create_all(bind=engine)
+
+# Seed starter metro-city jobs (idempotent: only inserts missing ones)
+try:
+    _db = SessionLocal()
+    seed_missing_jobs(_db)
+    _db.close()
+except Exception:
+    pass
 
 app = FastAPI(title="HireMe AI API", description="Python-powered recruitment platform", version="1.0.0")
 
