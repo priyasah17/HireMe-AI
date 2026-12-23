@@ -3,6 +3,7 @@
 Fetches real openings from companies' own Greenhouse boards, India + abroad/remote-global locations, caches in memory for an hour, and never raises: a board
 that fails is simply skipped.
 """
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -73,6 +74,88 @@ def _normalize_city(location_name):
     return "Abroad"
 
 
+COUNTRY_KEYWORDS = [
+    ("Canada", ["canada", "toronto", "vancouver", "montreal", "remote - canada"]),
+    ("United Kingdom", ["united kingdom", "london", "england", "scotland", "wales"]),
+    ("Ireland", ["ireland", "dublin"]),
+    ("France", ["france", "paris"]),
+    ("Germany", ["germany", "berlin", "munich", "hamburg", "frankfurt"]),
+    ("Netherlands", ["netherlands", "amsterdam", "rotterdam"]),
+    ("Spain", ["spain", "madrid", "barcelona"]),
+    ("Portugal", ["portugal", "lisbon"]),
+    ("Poland", ["poland", "warsaw", "krakow", "kraków"]),
+    ("Czechia", ["czech", "prague"]),
+    ("Sweden", ["sweden", "stockholm"]),
+    ("Switzerland", ["switzerland", "zurich", "zürich", "geneva"]),
+    ("Belgium", ["belgium", "brussels"]),
+    ("Italy", ["italy", "milan", "rome"]),
+    ("Austria", ["austria", "vienna"]),
+    ("Denmark", ["denmark", "copenhagen"]),
+    ("Norway", ["norway", "oslo"]),
+    ("Finland", ["finland", "helsinki"]),
+    ("Estonia", ["estonia", "tallinn"]),
+    ("Hungary", ["hungary", "budapest"]),
+    ("Greece", ["greece", "athens"]),
+    ("Romania", ["romania", "bucharest"]),
+    ("Israel", ["israel", "tel aviv"]),
+    ("UAE", ["dubai", "abu dhabi", "united arab emirates"]),
+    ("Singapore", ["singapore"]),
+    ("Japan", ["japan", "tokyo"]),
+    ("Australia", ["australia", "sydney", "melbourne", "brisbane", "perth"]),
+    ("New Zealand", ["new zealand", "auckland", "wellington"]),
+    ("Brazil", ["brazil", "sao paulo", "são paulo"]),
+    ("Mexico", ["mexico", "mexico city"]),
+    ("Argentina", ["argentina", "buenos aires"]),
+    ("Colombia", ["colombia", "bogota", "bogotá"]),
+    ("Chile", ["chile", "santiago"]),
+    ("South Africa", ["south africa", "cape town", "johannesburg"]),
+    ("Kenya", ["kenya", "nairobi"]),
+    ("Nigeria", ["nigeria", "lagos"]),
+    ("Egypt", ["egypt", "cairo"]),
+    ("Turkey", ["turkey", "türkiye", "istanbul"]),
+    ("South Korea", ["south korea", "korea", "seoul"]),
+    ("Taiwan", ["taiwan", "taipei"]),
+    ("Hong Kong", ["hong kong"]),
+    ("Indonesia", ["indonesia", "jakarta"]),
+    ("Vietnam", ["vietnam", "hanoi", "ho chi minh"]),
+    ("Philippines", ["philippines", "manila"]),
+    ("Thailand", ["thailand", "bangkok"]),
+    ("Malaysia", ["malaysia", "kuala lumpur"]),
+    ("USA", ["usa", "united states", "u.s.", "remote - us", "remote us",
+             "denver", "chicago", "new york", "san francisco", "atlanta",
+             "washington", "seattle", "austin", "boston", "los angeles",
+             "california", "colorado", "illinois", "texas", "new york city",
+             "mountain view", "sunnyvale", "palo alto", "menlo park",
+             "cupertino", "redmond", "bellevue", "portland", "phoenix",
+             "dallas", "houston", "miami", "nashville", "charlotte",
+             "raleigh", "pittsburgh", "philadelphia", "minneapolis",
+             "detroit", "salt lake", "las vegas", "san diego", "san jose",
+             "brooklyn", "manhattan", "district of columbia"]),
+]
+
+
+def _country(location_name, city):
+    """Clear place/country label for abroad badges, e.g. USA, Canada."""
+    text = (location_name or "").strip().lower()
+    if city not in ("Abroad", "Remote (Global)"):
+        return "India"
+    for country, keywords in COUNTRY_KEYWORDS:
+        if any(re.search(r"(?<![a-z])" + re.escape(k) + r"(?![a-z])", text)
+               for k in keywords):
+            return country
+    if "emea" in text:
+        return "EMEA (Europe/Middle East/Africa)"
+    if "apac" in text:
+        return "APAC (Asia-Pacific)"
+    if "latam" in text:
+        return "Latin America"
+    if "europe" in text:
+        return "Europe"
+    if city == "Remote (Global)":
+        return "Remote (Global)"
+    return "Abroad — country on company page"
+
+
 def _fetch_board(token_company):
     token, company = token_company
     try:
@@ -95,6 +178,7 @@ def _fetch_board(token_company):
             "company": company,
             "location": location.strip(),
             "city": city,
+            "country": _country(location, city),
             "url": url,
             "updated_at": raw.get("updated_at") or "",
             "source": "Greenhouse",
@@ -130,5 +214,6 @@ def get_external_jobs(search="", city=""):
         term = search.strip().lower()
         jobs = [j for j in jobs
                 if term in j["title"].lower() or term in j["company"].lower()
-                or term in j["location"].lower() or term in j["city"].lower()]
+                or term in j["location"].lower() or term in j["city"].lower()
+                or term in (j.get("country") or "").lower()]
     return jobs

@@ -80,7 +80,7 @@ div[data-testid="stMetric"] *{color:#431407!important;}
 
 for key, default in [("token", ""), ("user", None), ("page", "Home"),
                      ("search_term", ""), ("city_filter", "All cities"),
-                     ("type_filter", "All types"), ("explore_mode", "🌍 Abroad companies")]:
+                     ("type_filter", "All types"), ("explore_mode", "🇮🇳 India real companies")]:
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -120,7 +120,7 @@ def go_to_jobs(city=None, term=None):
         st.session_state.city_filter = city
     if term is not None:
         st.session_state.search_term = term
-    st.session_state.explore_mode = "🇮🇳 India metro jobs"
+    st.session_state.explore_mode = "🇮🇳 India metro jobs (HireMe)"
     st.session_state.page = "Explore Jobs"
     st.rerun()
 
@@ -205,7 +205,7 @@ def external_jobs_section(scope):
           <div class="job-title">{esc(job['title'])}</div>
           <div class="job-company">{esc(job['company'])}</div>
           <div style="margin-top:.5rem">
-            <span class="badge badge-city">📍 {esc(job['city'])}</span>
+            <span class="badge badge-city">📍 {esc(job.get('country') or job['city'])}</span>
             <span class="badge badge-type">{esc(job['location'])}</span>
             {date_badge}
           </div>
@@ -230,9 +230,9 @@ with st.sidebar:
     if st.session_state.user:
         st.success(f"Signed in as {st.session_state.user['full_name']}")
         st.caption(st.session_state.user["role"].replace("_", " ").title())
-        nav = ["Home", "Explore Jobs", "India Real Companies", "My Dashboard", "AI Career Tools"]
+        nav = ["Home", "Explore Jobs", "Abroad Companies", "My Dashboard", "AI Career Tools"]
     else:
-        nav = ["Home", "Explore Jobs", "India Real Companies", "Login / Register"]
+        nav = ["Home", "Explore Jobs", "Abroad Companies", "Login / Register"]
     selected = st.radio("Navigation", nav,
                         index=nav.index(st.session_state.page) if st.session_state.page in nav else 0)
     st.session_state.page = selected
@@ -295,14 +295,14 @@ if page == "Home":
         st.info("Jobs are loading — if this stays empty, the server may be waking up. Refresh in a moment.")
 
 
-    st.subheader("🇮🇳 India real companies")
+    st.subheader("🌍 Abroad companies")
     st.markdown('<div class="info-card"><h3>Live openings from real companies</h3>'
-                '<p class="muted">India roles at Groww, Stripe, Databricks, MongoDB, Airbnb, '
-                'Anthropic &amp; more — fetched live from their career pages. '
-                'For abroad companies, open Explore Jobs. Apply directly on the company site.</p></div>', unsafe_allow_html=True)
+                '<p class="muted">Abroad roles at Canonical, Mozilla, Cloudflare, Datadog, Reddit '
+                '&amp; more, with country shown on every card. India real companies are in '
+                'Explore Jobs. Apply directly on the company site.</p></div>', unsafe_allow_html=True)
     st.write("")
-    if st.button("Browse India real companies →", type="primary"):
-        st.session_state.page = "India Real Companies"
+    if st.button("Browse abroad companies →", type="primary"):
+        st.session_state.page = "Abroad Companies"
         st.rerun()
     st.write("")
 
@@ -352,21 +352,20 @@ elif page == "Login / Register":
 
 # ---------------- Explore Jobs ----------------
 elif page == "Explore Jobs":
-    st.markdown('<div class="page-head"><h1>Explore jobs — abroad companies 🌍</h1>'
-                '<p>Live abroad and remote-global openings from real company career pages. '
-                'Switch below for India metro jobs posted on HireMe.</p></div>',
+    st.markdown('<div class="page-head"><h1>Explore jobs — India real companies 🇮🇳</h1>'
+                '<p>Live India openings from real company career pages, with apply links. '
+                'Abroad companies are in their own section. Switch below for India metro '
+                'jobs posted on HireMe.</p></div>',
                 unsafe_allow_html=True)
-    mode = st.radio("Show", ["🌍 Abroad companies", "🇮🇳 India metro jobs"],
-                    index=0 if st.session_state.explore_mode.startswith("🌍") else 1,
+    mode = st.radio("Show", ["🇮🇳 India real companies", "🇮🇳 India metro jobs (HireMe)"],
+                    index=0 if "real companies" in st.session_state.explore_mode else 1,
                     horizontal=True, key="explore_mode_radio")
     st.session_state.explore_mode = mode
-    if mode.startswith("🌍"):
-        st.caption("Actual current openings at global companies like Canonical, Mozilla, "
-                   "Cloudflare, Datadog, Reddit, GitLab and more — abroad onsite and "
-                   "remote-global roles, updated from their career pages. Check the location "
-                   "badge for country eligibility. Clicking Apply takes you to the company's "
-                   "application page.")
-        external_jobs_section("abroad")
+    if "real companies" in mode:
+        st.caption("Actual current India openings at Groww, Stripe, Databricks, MongoDB, "
+                   "Airbnb, Anthropic and more, updated from their career pages. "
+                   "Clicking Apply takes you to the company's application page.")
+        external_jobs_section("india")
     else:
         c1, c2, c3 = st.columns([2, 1, 1])
         with c1:
@@ -406,16 +405,17 @@ elif page == "Explore Jobs":
                 for job in jobs:
                     job_card(job)
 
-# ---------------- India Real Companies ----------------
-elif page == "India Real Companies":
-    st.markdown('<div class="page-head"><h1>India real companies 🇮🇳</h1>'
-                '<p>Live India openings from real company career pages — Apply opens the company’s own site.</p></div>',
+# ---------------- Abroad Companies ----------------
+elif page == "Abroad Companies":
+    st.markdown('<div class="page-head"><h1>Abroad companies 🌍</h1>'
+                '<p>Live abroad and remote-global openings — country shown on every card, '
+                'Apply opens the company’s own site.</p></div>',
                 unsafe_allow_html=True)
-    st.caption("These are actual current India openings at companies like Groww, Stripe, "
-               "Databricks, MongoDB, Airbnb and Anthropic, updated from their career pages. "
-               "Abroad companies are in Explore Jobs. Clicking Apply takes you to the "
-               "company’s application page.")
-    external_jobs_section("india")
+    st.caption("Actual current openings at global companies like Canonical, Mozilla, "
+               "Cloudflare, Datadog, Reddit and GitLab. The first badge shows the country "
+               "(USA, Canada, UK and more) and the second badge the exact place — check "
+               "country eligibility before applying. India real companies are in Explore Jobs.")
+    external_jobs_section("abroad")
 
 # ---------------- Dashboard ----------------
 elif page == "My Dashboard":
