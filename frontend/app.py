@@ -18,95 +18,63 @@ st.set_page_config(page_title="HireMe AI — Jobs across India", page_icon="💼
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-.stApp { background: #f4f7fa; }
-.block-container { padding-top: 1.4rem; max-width: 1150px; }
-h1, h2, h3 { color: #0b2545; letter-spacing: -.02em; }
-
-/* Sidebar */
-section[data-testid="stSidebar"] { background: linear-gradient(180deg,#0b2545,#103a63); }
-section[data-testid="stSidebar"] * { color: #eaf2f8 !important; }
-section[data-testid="stSidebar"] .stRadio label { padding: .35rem .5rem; border-radius: 8px; }
-section[data-testid="stSidebar"] button { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); color: #fff; }
-.brand { font-size: 1.55rem; font-weight: 800; color: #fff; }
-.brand span { color: #2dd4bf; }
-.brand-sub { color: #a9c6de; font-size: .85rem; margin-bottom: .6rem; }
-
-/* Hero */
-.hero { background: linear-gradient(120deg,#0b2545 0%,#0e4d64 55%,#0d9488 100%);
-        padding: 2.6rem 2.2rem; border-radius: 24px; color: #fff; margin-bottom: 1.2rem;
-        box-shadow: 0 14px 34px rgba(11,37,69,.25); }
-section[data-testid="stMain"] .stMarkdown .hero h1, .hero h1 { color: #fff !important; font-size: 2.6rem; line-height: 1.12; margin: 0 0 .55rem 0; }
-section[data-testid="stMain"] .stMarkdown .hero p, .hero p { color: #cdeee8 !important; font-size: 1.08rem; margin: 0; max-width: 640px; }
-.hero .accent { color: #5eead4; }
-.page-head { background: linear-gradient(120deg,#0b2545,#0d9488); padding: 1.5rem 1.8rem;
-             border-radius: 20px; color: #fff; margin-bottom: 1.1rem; }
-section[data-testid="stMain"] .stMarkdown .page-head h1, .page-head h1 { color: #fff !important; font-size: 1.9rem; margin: 0 0 .3rem 0; }
-section[data-testid="stMain"] .stMarkdown .page-head p, .page-head p { color: #cdeee8 !important; margin: 0; }
-
-/* Stat cards */
-.stat { background: #fff; border-radius: 18px; padding: 1.15rem 1.25rem; text-align: center;
-        box-shadow: 0 4px 18px rgba(11,37,69,.08); border: 1px solid #e3ecf3; }
-.stat .num { font-size: 2rem; font-weight: 800; color: #0d9488; line-height: 1.1; }
-.stat .lbl { color: #5b7186; font-size: .88rem; font-weight: 600; }
-
-/* Job cards */
-.job-card { background: #fff; border: 1px solid #e3ecf3; border-left: 5px solid #0d9488;
-            border-radius: 16px; padding: 1.15rem 1.3rem; margin-bottom: .35rem;
-            box-shadow: 0 4px 16px rgba(11,37,69,.07); }
-.job-title { font-size: 1.18rem; font-weight: 700; color: #0b2545; }
-.job-company { color: #0d9488; font-weight: 600; }
-.job-desc { color: #43586c; font-size: .95rem; margin-top: .45rem; }
-.badge { display: inline-block; padding: .16rem .65rem; border-radius: 999px;
-         font-size: .78rem; font-weight: 700; margin-right: .4rem; }
-.badge-city { background: #e0f2f1; color: #0f766e; }
-.badge-type { background: #e3ecf8; color: #14406e; }
-.chip { display: inline-block; background: #f0f5f9; color: #33526e; border: 1px solid #dce7f0;
-        padding: .14rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
-        margin: .25rem .3rem 0 0; }
-
-/* Info / status cards */
-.info-card { background: #fff; border: 1px solid #e3ecf3; border-radius: 16px;
-             padding: 1.15rem 1.3rem; box-shadow: 0 4px 16px rgba(11,37,69,.07); height: 100%; }
-.info-card h3 { margin-top: 0; }
-.muted { color: #5b7186; font-size: .92rem; }
-.status { display: inline-block; padding: .16rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 700; }
-.st-submitted { background: #e3ecf8; color: #14406e; }
-.st-review { background: #fef3c7; color: #92400e; }
-.st-good { background: #d1fae5; color: #065f46; }
-.st-bad { background: #fee2e2; color: #991b1b; }
-
-/* Buttons & inputs */
-div.stButton > button, div.stFormSubmitButton > button { border-radius: 12px; font-weight: 700; }
-div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"] {
-    background: linear-gradient(120deg,#0d9488,#14b8a6); border: none; color: #fff;
-    box-shadow: 0 6px 16px rgba(13,148,136,.35); }
-div.stButton > button[kind="primary"]:hover, div.stFormSubmitButton > button[kind="primary"]:hover {
-    background: linear-gradient(120deg,#0f766e,#0d9488); color: #fff; }
-.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
-    border-radius: 12px !important; background: #ffffff !important; color: #0b2545 !important;
-    border: 1.5px solid #b9cddd !important; }
-.stTextInput input::placeholder, .stTextArea textarea::placeholder { color: #7d93a8 !important; opacity: 1; }
-.stSelectbox div[data-baseweb="select"] * { color: #0b2545 !important; }
-div[data-baseweb="popover"] li, div[data-baseweb="menu"] li { color: #0b2545 !important; background: #ffffff !important; }
-div[data-baseweb="popover"] li:hover, div[data-baseweb="menu"] li:hover { background: #e6f4f1 !important; }
-/* Labels, tabs, captions in main area: always dark on light (fixes white-on-white in dark mode) */
-section[data-testid="stMain"] label, section[data-testid="stMain"] .stMarkdown p,
-section[data-testid="stMain"] [data-testid="stCaptionContainer"],
-section[data-testid="stMain"] button[data-baseweb="tab"] { color: #1c3a57 !important; }
-section[data-testid="stMain"] .stRadio label, section[data-testid="stMain"] .stCheckbox label { color: #1c3a57 !important; }
-div[data-testid="stFileUploader"] section { background: #ffffff !important; color: #0b2545 !important; }
-div[data-testid="stFileUploader"] * { color: #0b2545 !important; }
-div[data-testid="stMetric"] { background: #fff; border: 1px solid #e3ecf3; border-radius: 16px;
-    padding: 1rem 1.2rem; box-shadow: 0 4px 16px rgba(11,37,69,.07); }
-
-@media (max-width: 640px) {
-    .hero { padding: 1.6rem 1.2rem; }
-    .hero h1 { font-size: 1.75rem; }
-    .page-head h1 { font-size: 1.45rem; }
-    .stat .num { font-size: 1.5rem; }
-}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+html,body,[class*="css"]{font-family:'Plus Jakarta Sans',sans-serif;}
+.stApp{background:radial-gradient(900px 500px at 85% -10%,#ffe3c2 0,transparent 60%),radial-gradient(700px 420px at -10% 20%,#ffe9d6 0,transparent 55%),#fff8f0;}
+.block-container{padding-top:1.2rem;max-width:1180px;}
+h1,h2,h3{color:#3d1e04;letter-spacing:-.02em;}
+h2{font-family:'Fraunces',serif!important;font-size:1.9rem!important;}
+section[data-testid="stSidebar"]{background:linear-gradient(180deg,#7c2d12,#9a3412 55%,#c2410c);}
+section[data-testid="stSidebar"] *{color:#fff7ed!important;}
+section[data-testid="stSidebar"] .stRadio label{padding:.45rem .6rem;border-radius:999px;background:rgba(255,255,255,.08);margin-bottom:.25rem;}
+section[data-testid="stSidebar"] button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;}
+.brand{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:#fff;line-height:1;}
+.brand span{color:#fbbf24;}
+.brand-sub{color:#fed7aa;font-size:.88rem;margin:.35rem 0 .8rem;}
+.hero{background:linear-gradient(115deg,#431407 0%,#9a3412 48%,#ea580c 82%,#f59e0b 130%);padding:3rem 2.4rem;border-radius:36px 36px 36px 8px;color:#fff;margin-bottom:1.2rem;box-shadow:0 22px 44px rgba(154,52,18,.32);position:relative;overflow:hidden;}
+.hero:after{content:"✦ ✦ ✦";position:absolute;right:1.6rem;top:1.1rem;color:#fde68a;font-size:1.3rem;letter-spacing:.6rem;}
+section[data-testid="stMain"] .stMarkdown .hero h1,.hero h1{font-family:'Fraunces',serif;color:#fff!important;font-size:3.1rem;line-height:1.05;margin:0 0 .7rem;}
+section[data-testid="stMain"] .stMarkdown .hero p,.hero p{color:#ffedd5!important;font-size:1.1rem;margin:0;max-width:660px;}
+.hero .accent{color:#fde047;font-style:italic;}
+.hero-kicker{display:inline-block;background:#fff;color:#9a3412;font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;padding:.35rem .8rem;border-radius:999px;margin-bottom:1rem;}
+.page-head{background:linear-gradient(115deg,#431407,#c2410c 70%,#f59e0b);padding:1.7rem 2rem;border-radius:28px 28px 28px 6px;color:#fff;margin-bottom:1.1rem;box-shadow:0 16px 32px rgba(154,52,18,.26);}
+section[data-testid="stMain"] .stMarkdown .page-head h1,.page-head h1{font-family:'Fraunces',serif;color:#fff!important;font-size:2.2rem;margin:0 0 .3rem;}
+section[data-testid="stMain"] .stMarkdown .page-head p,.page-head p{color:#ffedd5!important;margin:0;}
+.stat{background:#fff;border-radius:24px 24px 24px 6px;padding:1.25rem;text-align:left;box-shadow:0 8px 24px rgba(154,52,18,.12);border:2px solid #fed7aa;border-top:6px solid #ea580c;}
+.stat .num{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:900;color:#c2410c;line-height:1;}
+.stat .lbl{color:#7c4a21;font-size:.9rem;font-weight:700;margin-top:.3rem;}
+.job-card{background:#fffdf9;border:1.5px solid #fed7aa;border-top:6px solid #f59e0b;border-radius:22px 22px 22px 6px;padding:1.25rem 1.4rem;margin-bottom:.35rem;box-shadow:0 8px 22px rgba(154,52,18,.10);}
+.job-card:hover{border-color:#fb923c;box-shadow:0 12px 28px rgba(234,88,12,.18);}
+.job-title{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:700;color:#431407;}
+.job-company{color:#c2410c;font-weight:800;}
+.job-desc{color:#5f3a1a;font-size:.96rem;margin-top:.5rem;}
+.badge{display:inline-block;padding:.18rem .7rem;border-radius:999px;font-size:.79rem;font-weight:800;margin-right:.4rem;}
+.badge-city{background:#ffedd5;color:#9a3412;}
+.badge-type{background:#fef3c7;color:#92400e;}
+.chip{display:inline-block;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;padding:.16rem .65rem;border-radius:999px;font-size:.79rem;font-weight:700;margin:.3rem .3rem 0 0;}
+.info-card{background:linear-gradient(160deg,#fff,#fff7ed);border:1.5px solid #fed7aa;border-radius:24px 24px 24px 6px;padding:1.25rem 1.35rem;box-shadow:0 8px 22px rgba(154,52,18,.10);height:100%;}
+.info-card h3{margin-top:0;font-family:'Fraunces',serif;color:#7c2d12;}
+.muted{color:#7c4a21;font-size:.94rem;}
+.status{display:inline-block;padding:.18rem .75rem;border-radius:999px;font-size:.8rem;font-weight:800;}
+.st-submitted{background:#ffedd5;color:#9a3412;}.st-review{background:#fef3c7;color:#92400e;}
+.st-good{background:#dcfce7;color:#166534;}.st-bad{background:#fee2e2;color:#991b1b;}
+div.stButton>button,div.stFormSubmitButton>button{border-radius:999px!important;font-weight:800;border:1.5px solid #fdba74;background:#fff;color:#7c2d12;}
+div.stButton>button:hover{background:#ffedd5;color:#431407;border-color:#ea580c;}
+div.stButton>button[kind="primary"],div.stFormSubmitButton>button[kind="primary"]{background:linear-gradient(115deg,#ea580c,#f59e0b);border:none;color:#fff;box-shadow:0 8px 20px rgba(234,88,12,.35);}
+div.stButton>button[kind="primary"]:hover,div.stFormSubmitButton>button[kind="primary"]:hover{background:linear-gradient(115deg,#c2410c,#ea580c);color:#fff;}
+div[data-testid="stLinkButton"] a{background:linear-gradient(115deg,#ea580c,#f59e0b)!important;color:#fff!important;border:none!important;border-radius:999px!important;font-weight:800;}
+.stTextInput input,.stTextArea textarea,.stSelectbox div[data-baseweb="select"]>div{border-radius:16px!important;background:#ffffff!important;color:#431407!important;border:1.5px solid #fdba74!important;}
+.stTextInput input::placeholder,.stTextArea textarea::placeholder{color:#a16207!important;opacity:1;}
+.stSelectbox div[data-baseweb="select"] *{color:#431407!important;}
+div[data-baseweb="popover"] li,div[data-baseweb="menu"] li{color:#431407!important;background:#ffffff!important;}
+div[data-baseweb="popover"] li:hover,div[data-baseweb="menu"] li:hover{background:#ffedd5!important;}
+section[data-testid="stMain"] label,section[data-testid="stMain"] .stMarkdown p,section[data-testid="stMain"] [data-testid="stCaptionContainer"],section[data-testid="stMain"] button[data-baseweb="tab"]{color:#4a2408!important;}
+section[data-testid="stMain"] .stRadio label,section[data-testid="stMain"] .stCheckbox label{color:#4a2408!important;}
+div[data-testid="stFileUploader"] section{background:#fff7ed!important;color:#431407!important;border:1.5px dashed #fb923c;}
+div[data-testid="stFileUploader"] *{color:#431407!important;}
+div[data-testid="stMetric"]{background:#fff;border:2px solid #fed7aa;border-top:6px solid #ea580c;border-radius:22px 22px 22px 6px;padding:1rem 1.2rem;box-shadow:0 8px 22px rgba(154,52,18,.10);}
+div[data-testid="stMetric"] *{color:#431407!important;}
+@media(max-width:640px){.hero{padding:1.8rem 1.3rem;border-radius:26px 26px 26px 6px;}.hero h1{font-size:2rem!important;}.page-head h1{font-size:1.6rem;}.stat .num{font-size:1.7rem;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -227,7 +195,7 @@ user = st.session_state.user
 # ---------------- Home ----------------
 if page == "Home":
     st.markdown("""
-    <div class="hero">
+    <div class="hero"><div class="hero-kicker">☀ Your career, sunrise edition</div>
       <h1>Find your next job in <span class="accent">India’s metro cities</span></h1>
       <p>Real openings across Bengaluru, Pune, Mumbai, Hyderabad, Gurugram, Noida and more —
          with AI help to polish your resume and prepare for interviews.</p>
