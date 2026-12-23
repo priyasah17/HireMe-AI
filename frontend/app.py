@@ -205,7 +205,7 @@ def external_jobs_section(scope):
           <div class="job-title">{esc(job['title'])}</div>
           <div class="job-company">{esc(job['company'])}</div>
           <div style="margin-top:.5rem">
-            <span class="badge badge-city">📍 {esc(job.get('country') or job['city'])}</span>
+            <span class="badge badge-city">📍 {esc(job.get('country') if scope == 'abroad' else job['city'])}</span>
             <span class="badge badge-type">{esc(job['location'])}</span>
             {date_badge}
           </div>
