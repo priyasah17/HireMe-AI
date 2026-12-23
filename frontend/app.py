@@ -80,7 +80,7 @@ div[data-testid="stMetric"] *{color:#431407!important;}
 
 for key, default in [("token", ""), ("user", None), ("page", "Home"),
                      ("search_term", ""), ("city_filter", "All cities"),
-                     ("type_filter", "All types")]:
+                     ("type_filter", "All types"), ("explore_mode", "🌍 Abroad companies")]:
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -120,6 +120,7 @@ def go_to_jobs(city=None, term=None):
         st.session_state.city_filter = city
     if term is not None:
         st.session_state.search_term = term
+    st.session_state.explore_mode = "🇮🇳 India metro jobs"
     st.session_state.page = "Explore Jobs"
     st.rerun()
 
@@ -160,6 +161,60 @@ def job_card(job, show_apply=True):
     st.write("")
 
 
+def external_jobs_section(scope):
+    """Live company-career-page jobs. scope='india' or 'abroad'."""
+    c1, c2 = st.columns([2, 1])
+    with c1:
+        term = st.text_input("Job title or company",
+                             placeholder="e.g. Python, Groww, Stripe" if scope == "india"
+                             else "e.g. Python, Canonical, Mozilla",
+                             key=f"ext_search_{scope}")
+    with c2:
+        if scope == "india":
+            options = ["All India"] + CITIES + ["India"]
+            choice = st.selectbox("City", options, key="ext_city_india")
+        else:
+            options = ["All abroad", "Abroad", "Remote (Global)"]
+            choice = st.selectbox("Location", options, key="ext_city_abroad")
+    with st.spinner("Fetching live openings…"):
+        data = api("GET", "/api/external-jobs",
+                   params={"search": term,
+                           "city": "Abroad" if scope == "abroad" else ""})
+    if data is None:
+        return
+    jobs = data.get("jobs", [])
+    if scope == "india":
+        jobs = [j for j in jobs if j.get("city") not in ("Abroad", "Remote (Global)")]
+        if choice != "All India":
+            jobs = [j for j in jobs if j.get("city") == choice]
+        where = choice
+    else:
+        if choice != "All abroad":
+            jobs = [j for j in jobs if j.get("city") == choice]
+        where = choice.lower()
+    if not jobs:
+        st.info("😕 No live openings match right now. Try another filter or clear the search — "
+                "new roles appear as companies post them.")
+        return
+    st.markdown(f"**{len(jobs)} live opening{'s' if len(jobs) != 1 else ''}** in {where}")
+    for job in jobs:
+        updated = str(job.get("updated_at") or "")[:10]
+        date_badge = f'<span class="badge badge-type">🗓 Updated {esc(updated)}</span>' if updated else ""
+        st.markdown(f"""
+        <div class="job-card">
+          <div class="job-title">{esc(job['title'])}</div>
+          <div class="job-company">{esc(job['company'])}</div>
+          <div style="margin-top:.5rem">
+            <span class="badge badge-city">📍 {esc(job['city'])}</span>
+            <span class="badge badge-type">{esc(job['location'])}</span>
+            {date_badge}
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+        st.link_button("Apply on company site ↗", job["url"], type="primary")
+        st.write("")
+
+
 def status_badge(status):
     s = (status or "Submitted").strip()
     cls = {"Submitted": "st-submitted", "Under Review": "st-review",
@@ -175,9 +230,9 @@ with st.sidebar:
     if st.session_state.user:
         st.success(f"Signed in as {st.session_state.user['full_name']}")
         st.caption(st.session_state.user["role"].replace("_", " ").title())
-        nav = ["Home", "Explore Jobs", "Real Company Jobs", "My Dashboard", "AI Career Tools"]
+        nav = ["Home", "Explore Jobs", "India Real Companies", "My Dashboard", "AI Career Tools"]
     else:
-        nav = ["Home", "Explore Jobs", "Real Company Jobs", "Login / Register"]
+        nav = ["Home", "Explore Jobs", "India Real Companies", "Login / Register"]
     selected = st.radio("Navigation", nav,
                         index=nav.index(st.session_state.page) if st.session_state.page in nav else 0)
     st.session_state.page = selected
@@ -240,14 +295,14 @@ if page == "Home":
         st.info("Jobs are loading — if this stays empty, the server may be waking up. Refresh in a moment.")
 
 
-    st.subheader("🌐 Real company jobs")
+    st.subheader("🇮🇳 India real companies")
     st.markdown('<div class="info-card"><h3>Live openings from real companies</h3>'
-                '<p class="muted">Current roles at Groww, Stripe, Databricks, MongoDB, Airbnb, '
+                '<p class="muted">India roles at Groww, Stripe, Databricks, MongoDB, Airbnb, '
                 'Anthropic &amp; more — fetched live from their career pages. '
-                'Apply directly on the company site.</p></div>', unsafe_allow_html=True)
+                'For abroad companies, open Explore Jobs. Apply directly on the company site.</p></div>', unsafe_allow_html=True)
     st.write("")
-    if st.button("Browse real company jobs →", type="primary"):
-        st.session_state.page = "Real Company Jobs"
+    if st.button("Browse India real companies →", type="primary"):
+        st.session_state.page = "India Real Companies"
         st.rerun()
     st.write("")
 
@@ -297,90 +352,70 @@ elif page == "Login / Register":
 
 # ---------------- Explore Jobs ----------------
 elif page == "Explore Jobs":
-    st.markdown('<div class="page-head"><h1>Explore jobs</h1>'
-                '<p>Openings across Bengaluru, Pune, Mumbai, Hyderabad, Gurugram, Noida and every metro city.</p></div>',
+    st.markdown('<div class="page-head"><h1>Explore jobs — abroad companies 🌍</h1>'
+                '<p>Live abroad and remote-global openings from real company career pages. '
+                'Switch below for India metro jobs posted on HireMe.</p></div>',
                 unsafe_allow_html=True)
-    c1, c2, c3 = st.columns([2, 1, 1])
-    with c1:
-        term = st.text_input("Job title, skill, or company",
-                             value=st.session_state.search_term, placeholder="Python Developer")
-    with c2:
-        city_options = ["All cities"] + CITIES
-        city = st.selectbox("City", city_options,
-                            index=city_options.index(st.session_state.city_filter)
-                            if st.session_state.city_filter in city_options else 0)
-    with c3:
-        type_options = ["All types"] + JOB_TYPES
-        jtype = st.selectbox("Job type", type_options,
-                             index=type_options.index(st.session_state.type_filter)
-                             if st.session_state.type_filter in type_options else 0)
-    st.session_state.search_term = term
-    st.session_state.city_filter = city
-    st.session_state.type_filter = jtype
+    mode = st.radio("Show", ["🌍 Abroad companies", "🇮🇳 India metro jobs"],
+                    index=0 if st.session_state.explore_mode.startswith("🌍") else 1,
+                    horizontal=True, key="explore_mode_radio")
+    st.session_state.explore_mode = mode
+    if mode.startswith("🌍"):
+        st.caption("Actual current openings at global companies like Canonical, Mozilla, "
+                   "Cloudflare, Datadog, Reddit, GitLab and more — abroad onsite and "
+                   "remote-global roles, updated from their career pages. Check the location "
+                   "badge for country eligibility. Clicking Apply takes you to the company's "
+                   "application page.")
+        external_jobs_section("abroad")
+    else:
+        c1, c2, c3 = st.columns([2, 1, 1])
+        with c1:
+            term = st.text_input("Job title, skill, or company",
+                                 value=st.session_state.search_term, placeholder="Python Developer")
+        with c2:
+            city_options = ["All cities"] + CITIES
+            city = st.selectbox("City", city_options,
+                                index=city_options.index(st.session_state.city_filter)
+                                if st.session_state.city_filter in city_options else 0)
+        with c3:
+            type_options = ["All types"] + JOB_TYPES
+            jtype = st.selectbox("Job type", type_options,
+                                 index=type_options.index(st.session_state.type_filter)
+                                 if st.session_state.type_filter in type_options else 0)
+        st.session_state.search_term = term
+        st.session_state.city_filter = city
+        st.session_state.type_filter = jtype
 
-    with st.spinner("Loading jobs…"):
-        jobs = api("GET", "/api/jobs",
-                   params={"search": term, "location": "" if city == "All cities" else city})
-    if jobs is not None:
-        if jtype != "All types":
-            jobs = [j for j in jobs if j["job_type"] == jtype]
-        if not jobs:
-            st.info("😕 No jobs match your search yet. Try another city or clear the filters — "
-                    "new roles are added regularly.")
-            if st.button("Clear filters"):
-                st.session_state.search_term = ""
-                st.session_state.city_filter = "All cities"
-                st.session_state.type_filter = "All types"
-                st.rerun()
-        else:
-            where = city if city != "All cities" else "all cities"
-            st.markdown(f"**{len(jobs)} job{'s' if len(jobs) != 1 else ''}** in {where}")
-            for job in jobs:
-                job_card(job)
+        with st.spinner("Loading jobs…"):
+            jobs = api("GET", "/api/jobs",
+                       params={"search": term, "location": "" if city == "All cities" else city})
+        if jobs is not None:
+            if jtype != "All types":
+                jobs = [j for j in jobs if j["job_type"] == jtype]
+            if not jobs:
+                st.info("😕 No jobs match your search yet. Try another city or clear the filters — "
+                        "new roles are added regularly.")
+                if st.button("Clear filters"):
+                    st.session_state.search_term = ""
+                    st.session_state.city_filter = "All cities"
+                    st.session_state.type_filter = "All types"
+                    st.rerun()
+            else:
+                where = city if city != "All cities" else "all cities"
+                st.markdown(f"**{len(jobs)} job{'s' if len(jobs) != 1 else ''}** in {where}")
+                for job in jobs:
+                    job_card(job)
 
-# ---------------- Real Company Jobs ----------------
-elif page == "Real Company Jobs":
-    st.markdown('<div class="page-head"><h1>Real jobs from real companies</h1>'
-                '<p>Live openings from company career pages — Apply opens the company’s own site.</p></div>',
+# ---------------- India Real Companies ----------------
+elif page == "India Real Companies":
+    st.markdown('<div class="page-head"><h1>India real companies 🇮🇳</h1>'
+                '<p>Live India openings from real company career pages — Apply opens the company’s own site.</p></div>',
                 unsafe_allow_html=True)
-    st.caption("These are actual current openings at companies like Groww, Stripe, Databricks, "
-               "MongoDB, Airbnb, Anthropic and global remote companies like GitLab, Canonical and Mozilla — India, abroad and remote-global roles, updated from their career pages. "
-               "Clicking Apply takes you to the company’s application page.")
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        ext_term = st.text_input("Job title or company", placeholder="e.g. Python, Groww, Stripe",
-                                 key="ext_search")
-    with c2:
-        ext_city_options = ["All cities", "Abroad", "Remote (Global)"] + CITIES + ["India"]
-        ext_city = st.selectbox("City", ext_city_options, key="ext_city")
-    with st.spinner("Fetching live openings…"):
-        data = api("GET", "/api/external-jobs",
-                   params={"search": ext_term,
-                           "city": "" if ext_city == "All cities" else ext_city})
-    if data is not None:
-        ext_jobs = data.get("jobs", [])
-        if not ext_jobs:
-            st.info("😕 No live openings match right now. Try another city or clear the search — "
-                    "new roles appear as companies post them.")
-        else:
-            where = ext_city if ext_city != "All cities" else "all cities"
-            st.markdown(f"**{len(ext_jobs)} live opening{'s' if len(ext_jobs) != 1 else ''}** in {where}")
-            for job in ext_jobs:
-                updated = str(job.get("updated_at") or "")[:10]
-                date_badge = f'<span class="badge badge-type">🗓 Updated {esc(updated)}</span>' if updated else ""
-                st.markdown(f"""
-                <div class="job-card">
-                  <div class="job-title">{esc(job['title'])}</div>
-                  <div class="job-company">{esc(job['company'])}</div>
-                  <div style="margin-top:.5rem">
-                    <span class="badge badge-city">📍 {esc(job['city'])}</span>
-                    <span class="badge badge-type">{esc(job['location'])}</span>
-                    {date_badge}
-                  </div>
-                </div>
-                """, unsafe_allow_html=True)
-                st.link_button("Apply on company site ↗", job["url"], type="primary")
-                st.write("")
+    st.caption("These are actual current India openings at companies like Groww, Stripe, "
+               "Databricks, MongoDB, Airbnb and Anthropic, updated from their career pages. "
+               "Abroad companies are in Explore Jobs. Clicking Apply takes you to the "
+               "company’s application page.")
+    external_jobs_section("india")
 
 # ---------------- Dashboard ----------------
 elif page == "My Dashboard":
@@ -436,7 +471,7 @@ elif page == "My Dashboard":
                     with st.spinner("Publishing your job…"):
                         result = api("POST", "/api/jobs", json=payload)
                     if result:
-                        st.success("✅ Your job has been published and is now live on Explore Jobs.")
+                        st.success("✅ Your job has been published and is now live in Explore Jobs under India metro jobs.")
         st.subheader("Applications received")
         rows = api("GET", "/api/recruiter/applications")
         if rows is not None:
