@@ -344,14 +344,14 @@ elif page == "Real Company Jobs":
                 '<p>Live openings from company career pages — Apply opens the company’s own site.</p></div>',
                 unsafe_allow_html=True)
     st.caption("These are actual current openings at companies like Groww, Stripe, Databricks, "
-               "MongoDB, Airbnb and Anthropic, updated from their career pages. "
+               "MongoDB, Airbnb, Anthropic and global remote companies like GitLab, Canonical and Mozilla — India, abroad and remote-global roles, updated from their career pages. "
                "Clicking Apply takes you to the company’s application page.")
     c1, c2 = st.columns([2, 1])
     with c1:
         ext_term = st.text_input("Job title or company", placeholder="e.g. Python, Groww, Stripe",
                                  key="ext_search")
     with c2:
-        ext_city_options = ["All cities"] + CITIES + ["India"]
+        ext_city_options = ["All cities", "Abroad", "Remote (Global)"] + CITIES + ["India"]
         ext_city = st.selectbox("City", ext_city_options, key="ext_city")
     with st.spinner("Fetching live openings…"):
         data = api("GET", "/api/external-jobs",
