@@ -161,9 +161,16 @@ def job_card(job, show_apply=True):
     st.write("")
 
 
+def experience_level(title):
+    x=(title or "").lower()
+    if any(k in x for k in ["intern","fresher","entry","junior","associate","trainee","graduate","new grad","early career","sde-1","sde 1","software engineer i","engineer i","developer i"]): return "Fresher / Entry"
+    if any(k in x for k in ["senior","staff","principal","lead","manager","director","architect","head ","vp ","sde-3","sde 3","engineer iii"," iii"," iv","level 3","level 4","l3","l4","l5"]): return "3+ years"
+    if any(k in x for k in ["sde-2","sde 2","engineer ii"," ii","level 2","l2"]): return "1-3 years"
+    return "1-3 years"
+
 def external_jobs_section(scope):
     """Live company-career-page jobs. scope='india' or 'abroad'."""
-    c1, c2 = st.columns([2, 1])
+    c1, c2, c3 = st.columns([2, 1, 1])
     with c1:
         term = st.text_input("Job title or company",
                              placeholder="e.g. Python, Groww, Stripe" if scope == "india"
@@ -176,6 +183,8 @@ def external_jobs_section(scope):
         else:
             options = ["All abroad", "Abroad", "Remote (Global)"]
             choice = st.selectbox("Location", options, key="ext_city_abroad")
+    with c3:
+        exp = st.selectbox("Experience", ["All experience", "Fresher / Entry", "1-3 years", "3+ years"], key=f"ext_exp_{scope}")
     with st.spinner("Fetching live openings…"):
         data = api("GET", "/api/external-jobs",
                    params={"search": term,
@@ -192,6 +201,8 @@ def external_jobs_section(scope):
         if choice != "All abroad":
             jobs = [j for j in jobs if j.get("city") == choice]
         where = choice.lower()
+    if exp != "All experience":
+        jobs = [j for j in jobs if experience_level(j.get('title')) == exp]
     if not jobs:
         st.info("😕 No live openings match right now. Try another filter or clear the search — "
                 "new roles appear as companies post them.")
@@ -208,6 +219,7 @@ def external_jobs_section(scope):
             <span class="badge badge-city">📍 {esc(job.get('country') if scope == 'abroad' else job['city'])}</span>
             <span class="badge badge-type">{esc(job['location'])}</span>
             {date_badge}
+            <span class="badge badge-type">{"🌱 Fresher / Entry" if experience_level(job["title"])=="Fresher / Entry" else "💼 "+experience_level(job["title"])}</span>
           </div>
         </div>
         """, unsafe_allow_html=True)
@@ -488,7 +500,7 @@ elif page == "My Dashboard":
                     </div>""", unsafe_allow_html=True)
                     options = ["Submitted", "Under Review", "Shortlisted", "Rejected", "Hired"]
                     current = row["status"] if row["status"] in options else "Submitted"
-                    c1, c2 = st.columns([2, 1])
+                    c1, c2, c3 = st.columns([2, 1, 1])
                     with c1:
                         new_status = st.selectbox("Application status", options,
                                                   index=options.index(current),
