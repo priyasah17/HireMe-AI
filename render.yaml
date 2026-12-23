@@ -17,7 +17,7 @@ services:
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: DATABASE_URL
-        value: sqlite:////tmp/hireme.db
+        sync: false
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "60"
 
