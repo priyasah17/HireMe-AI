@@ -1,5 +1,9 @@
 # HireMe AI — Python Edition
 
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688) ![Streamlit](https://img.shields.io/badge/Streamlit-frontend-FF4B4B)
+
+**Live app:** https://hireme-ai-frontend.onrender.com (free hosting, so the first load after idle can take a minute)
+
 A Python-only application project: Streamlit frontend + FastAPI backend + SQLite + SQLAlchemy + JWT + optional Groq AI.
 
 ## Features
