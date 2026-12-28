@@ -254,6 +254,7 @@ with st.sidebar:
         st.session_state.page = "Home"
         st.rerun()
     st.divider()
+    st.caption("Created by Priya Sah")
     st.caption("Bengaluru · Pune · Mumbai · Hyderabad · Gurugram · Noida · Delhi · Chennai · Kolkata · Ahmedabad · Jaipur · Remote")
 
 page = st.session_state.page
